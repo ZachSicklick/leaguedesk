@@ -1,0 +1,29 @@
+# Packages
+/node_modules
+
+# Test reports
+/coverage
+
+# Built app
+/.next/
+/out/
+/build
+
+# Secret keys: never commit these
+.env*.local
+.env
+*.pem
+
+# Tool files
+.DS_Store
+npm-debug.log*
+.vercel
+*.tsbuildinfo
+next-env.d.ts
+
+# Supabase CLI temp files
+supabase/.temp/
+supabase/.branches/
+
+# Shareable bundles made for people, not part of the code
+*.zip
