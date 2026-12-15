@@ -1,7 +1,7 @@
 # LeagueDesk — Design Document
 
 **Team:** Zachary Sicklick, Kobi Luzhanskiy, Yoni Pomerantz
-**Live app:** [Vercel URL] · **Repository:** [GitHub URL]
+**Live app:** https://leaguedesk-snowy.vercel.app · **Repository:** https://github.com/ZachSicklick/leaguedesk
 **Version:** 1.0 (class submission and first product release)
 
 ---
