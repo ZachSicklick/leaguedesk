@@ -124,7 +124,8 @@ export function checkStatLine(sport: Sport, s: StatLine, who = "This player"): S
 }
 
 /**
- * Checks a whole box score: every player's line, plus whether the players'
+ * Checks a whole box score: every player's line, team-level impossibilities
+ * (basketball assists cannot exceed made baskets), plus whether the players'
  * points or runs add up to the team's final score.
  */
 export function checkBoxScore(
@@ -146,7 +147,19 @@ export function checkBoxScore(
   ];
   for (const [side, score] of sides) {
     const teamLines = lines.filter((l) => l.teamSide === side);
-    if (score === null || teamLines.length === 0) continue;
+    if (teamLines.length === 0) continue;
+    // Every assist needs a made basket to assist on, so a team's assists
+    // can never outnumber its field goals made.
+    if (sport === "basketball") {
+      const ast = teamLines.reduce((a, l) => a + n(l.stats.ast), 0);
+      const fgm = teamLines.reduce((a, l) => a + n(l.stats.fgm), 0);
+      if (ast > fgm) {
+        errors.push(
+          `${teamLines[0].teamName}: team assists (${ast}) cannot exceed made baskets (${fgm}).`
+        );
+      }
+    }
+    if (score === null) continue;
     const sum = teamLines.reduce((a, l) => a + playerScore(sport, l.stats), 0);
     if (sum !== score) {
       const what = sport === "basketball" ? "points" : "runs";

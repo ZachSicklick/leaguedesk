@@ -22,6 +22,12 @@ export function dateTimeLabel(iso: string, tz?: string): string {
   return `${dateLabel(iso, tz)} · ${timeLabel(iso, tz)}`;
 }
 
+/** Short zone label for an instant, e.g. "EST" in winter, "EDT" in summer. */
+export function timeZoneLabel(iso: string, tz?: string): string {
+  const parts = new Intl.DateTimeFormat("en-US", { timeZone: tz, timeZoneName: "short" }).formatToParts(new Date(iso));
+  return parts.find((p) => p.type === "timeZoneName")?.value ?? "";
+}
+
 /** "2027-01-12" in the given time zone, for grouping games by day. */
 export function dayKey(iso: string, tz?: string): string {
   return new Date(iso).toLocaleDateString("en-CA", { timeZone: tz }); // en-CA formats as YYYY-MM-DD
