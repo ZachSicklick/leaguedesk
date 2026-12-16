@@ -8,8 +8,15 @@ import { Card, Empty } from "@/components/ui";
 import GameCard from "@/components/GameCard";
 import StandingsTable from "@/components/StandingsTable";
 import ShareButton from "@/components/ShareButton";
+import DemoViewSwitch, { isDemoLeague, parseDemoView } from "@/components/DemoViewSwitch";
 
-export default async function LeagueHome({ params }: { params: { slug: string } }) {
+export default async function LeagueHome({
+  params,
+  searchParams,
+}: {
+  params: { slug: string };
+  searchParams: { view?: string };
+}) {
   const d = await loadLeague(params.slug);
   const { league, games, teams, teamsById, venuesById } = d;
   const announcements = await loadAnnouncements(league.id);
@@ -18,8 +25,73 @@ export default async function LeagueHome({ params }: { params: { slug: string } 
   const recent = games.filter((g) => g.status === "final" || g.status === "forfeit").slice(-6).reverse();
   const standings = computeStandings(teams, games);
   const board = leaders(league.sport, seasonTotals(d.stats, d.finalGameIds), 3).slice(0, 3);
+  // Read-only "view as" preview, demo leagues only (public data, no auth).
+  const demoView = isDemoLeague(league.slug) ? parseDemoView(searchParams.view) : null;
+  const showDemoSwitch = isDemoLeague(league.slug);
+
+  const rolePanel = demoView && (
+    <div className="space-y-3 text-sm">
+      {demoView === "coach" && (
+        <>
+          <p className="font-semibold">Next game days</p>
+          {upcoming.length ? (
+            <div className="space-y-2">{upcoming.slice(0, 3).map((g) => <GameCard key={g.id} game={g} slug={league.slug} teamsById={teamsById} venuesById={venuesById} tz={league.timezone} />)}</div>
+          ) : <p className="text-slate-600">No upcoming games — the season is complete. See the final bracket.</p>}
+          <p className="font-semibold">Playoff picture (top {league.playoff_teams})</p>
+          <ol className="list-decimal space-y-0.5 pl-5">
+            {standings.slice(0, league.playoff_teams).map((r) => (
+              <li key={r.teamId}>{r.teamName} <span className="text-slate-500">({r.w}–{r.l}{r.t ? `–${r.t}` : ""})</span></li>
+            ))}
+          </ol>
+          <p className="flex flex-wrap gap-3">
+            <Link className="text-blue-700 hover:underline" href={`/l/${league.slug}/teams`}>Teams &amp; rosters</Link>
+            <Link className="text-blue-700 hover:underline" href={`/l/${league.slug}/bracket`}>Playoff bracket</Link>
+            <Link className="text-blue-700 hover:underline" href={`/l/${league.slug}/leaders`}>League leaders</Link>
+          </p>
+        </>
+      )}
+      {demoView === "parent" && (
+        <>
+          <p className="font-semibold">{league.is_youth ? "Next game" : "Your next game"}</p>
+          {upcoming.length ? (
+            <GameCard game={upcoming[0]} slug={league.slug} teamsById={teamsById} venuesById={venuesById} tz={league.timezone} />
+          ) : <p className="text-slate-600">No upcoming games — the season is complete.</p>}
+          {announcements.length > 0 && (
+            <>
+              <p className="font-semibold">Latest announcement</p>
+              <p><span className="font-medium">{announcements[0].title}</span> — {announcements[0].body}</p>
+            </>
+          )}
+          <p className="flex flex-wrap gap-3">
+            <Link className="text-blue-700 hover:underline" href={`/l/${league.slug}/schedule`}>Full schedule</Link>
+            <Link className="text-blue-700 hover:underline" href={`/l/${league.slug}/venues`}>Venues &amp; directions</Link>
+            <Link className="text-blue-700 hover:underline" href={`/l/${league.slug}/rules`}>Rulebook</Link>
+          </p>
+        </>
+      )}
+      {demoView === "fan" && (
+        <>
+          <p className="font-semibold">Latest results</p>
+          {recent.length ? (
+            <div className="space-y-2">{recent.slice(0, 3).map((g) => <GameCard key={g.id} game={g} slug={league.slug} teamsById={teamsById} venuesById={venuesById} tz={league.timezone} />)}</div>
+          ) : <p className="text-slate-600">No results yet.</p>}
+          <p className="flex flex-wrap gap-3">
+            <Link className="text-blue-700 hover:underline" href={`/l/${league.slug}/standings`}>Standings</Link>
+            <Link className="text-blue-700 hover:underline" href={`/l/${league.slug}/leaders`}>League leaders</Link>
+            <Link className="text-blue-700 hover:underline" href={`/l/${league.slug}/bracket`}>Playoff bracket</Link>
+          </p>
+        </>
+      )}
+    </div>
+  );
 
   return (
+    <div className="space-y-6">
+      {showDemoSwitch && (
+        <DemoViewSwitch slug={league.slug} view={demoView} isYouth={league.is_youth}>
+          {rolePanel}
+        </DemoViewSwitch>
+      )}
     <div className="grid gap-6 lg:grid-cols-3">
       <div className="space-y-6 lg:col-span-2">
         {announcements.length > 0 && (
@@ -72,6 +144,7 @@ export default async function LeagueHome({ params }: { params: { slug: string } 
           )}
         </Card>
       </div>
+    </div>
     </div>
   );
 }
