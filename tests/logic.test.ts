@@ -240,4 +240,109 @@ describe("demo data", () => {
       }
     }
   });
+
+  test("team assists never exceed team made baskets", () => {
+    const { generateTeamLines, capTeamAssists } = require("@/lib/demo");
+    // The reported bug: 22 AST on 20 FGM.
+    const capped = capTeamAssists([{ fgm: 12, ast: 14 }, { fgm: 8, ast: 8 }]);
+    expect(capped.reduce((a: number, l: any) => a + l.ast, 0)).toBeLessThanOrEqual(20);
+    for (let i = 0; i < 500; i++) {
+      const skills = Array.from({ length: 10 }, () => Math.random());
+      const lines = generateTeamLines("basketball", skills);
+      const fgm = lines.reduce((a: number, l: any) => a + l.fgm, 0);
+      const ast = lines.reduce((a: number, l: any) => a + l.ast, 0);
+      expect(ast).toBeLessThanOrEqual(fgm);
+      for (const l of lines) expect(l.ast).toBeLessThanOrEqual(9);
+    }
+  });
+
+  test("softball lines carry everything AVG/OBP/SLG need", () => {
+    const { generateTeamLines } = require("@/lib/demo");
+    const { sumStats } = require("@/lib/sports");
+    for (let i = 0; i < 100; i++) {
+      const lines = generateTeamLines("softball", Array.from({ length: 10 }, () => Math.random()));
+      for (const l of lines) {
+        expect(checkStatLine("softball", l).errors).toEqual([]);
+        expect(battingAvg(l)).not.toBeNull();
+        expect(obp(l)).not.toBeNull();
+        expect(slg(l)).not.toBeNull();
+      }
+      const total = sumStats(lines);
+      expect(battingAvg(total)).toBeGreaterThan(0);
+      expect(obp(total)).toBeGreaterThanOrEqual(battingAvg(total)!);
+    }
+  });
+});
+
+describe("box score team checks", () => {
+  test("team assists cannot exceed made baskets", () => {
+    const c = checkBoxScore("basketball", [
+      { name: "P1", teamName: "Herons", teamSide: "home", stats: { fgm: 12, fga: 20, ast: 14 } },
+      { name: "P2", teamName: "Herons", teamSide: "home", stats: { fgm: 8, fga: 15, ast: 8 } },
+      { name: "P3", teamName: "Foxes", teamSide: "away", stats: { fgm: 10, fga: 18, ast: 10 } },
+    ], null, null);
+    expect(c.errors).toEqual(["Herons: team assists (22) cannot exceed made baskets (20)."]);
+  });
+  test("assists equal to made baskets is fine", () => {
+    const c = checkBoxScore("basketball", [
+      { name: "P1", teamName: "Herons", teamSide: "home", stats: { fgm: 5, fga: 9, ast: 5 } },
+    ], 10, null);
+    expect(c.errors).toEqual([]);
+  });
+});
+
+describe("demo schedule times", () => {
+  const { demoRegularSeasonStartAts, demoPlayoffStartAts } = require("@/lib/demo");
+  const { zonedWallTimeToUtc } = require("@/lib/timezone");
+  const et = (iso: string) =>
+    new Date(iso).toLocaleString("en-US", {
+      timeZone: "America/New_York", weekday: "short", hour: "numeric", minute: "2-digit", hour12: true,
+    });
+
+  test("wall-clock conversion respects DST", () => {
+    // 9:00 AM ET is 14:00Z in winter (EST) and 13:00Z in summer (EDT).
+    expect(zonedWallTimeToUtc({ year: 2026, month: 12, day: 19 }, 9, 0, "America/New_York").toISOString())
+      .toBe("2026-12-19T14:00:00.000Z");
+    expect(zonedWallTimeToUtc({ year: 2027, month: 7, day: 10 }, 9, 0, "America/New_York").toISOString())
+      .toBe("2027-07-10T13:00:00.000Z");
+  });
+
+  test("youth demo: Saturday 9:00/10:15 AM ET, whatever day it is created", () => {
+    // Created on a Tuesday (the reported bug showed Tue 4:00/5:15 AM ET).
+    const starts: string[] = demoRegularSeasonStartAts("youth-basketball", new Date("2026-12-15T20:00:00Z"));
+    expect(starts.length).toBe(30);
+    for (const iso of starts) {
+      expect(et(iso)).toMatch(/^Sat (9:00|10:15) AM$/);
+    }
+    // Most recent Saturday (Dec 12) is the last played round; next is Dec 19.
+    expect(starts).toContain("2026-12-12T14:00:00.000Z");
+    expect(starts).toContain("2026-12-19T15:15:00.000Z");
+  });
+
+  test("youth demo across the spring DST jump keeps 9:00 AM ET", () => {
+    const starts: string[] = demoRegularSeasonStartAts("youth-basketball", new Date("2027-03-16T16:00:00Z"));
+    for (const iso of starts) expect(et(iso)).toMatch(/^Sat (9:00|10:15) AM$/);
+  });
+
+  test("softball demo: Thursday 6:30/8:30 PM ET", () => {
+    const starts: string[] = demoRegularSeasonStartAts("adult-softball", new Date("2026-12-15T20:00:00Z"));
+    for (const iso of starts) expect(et(iso)).toMatch(/^Thu (6:30|8:30) PM$/);
+  });
+
+  test("finished softball: regular season, semis and final all in the past, final most recent Thursday", () => {
+    const now = new Date("2026-12-15T20:00:00Z"); // Tuesday
+    const starts: string[] = demoRegularSeasonStartAts("adult-softball-finished", now);
+    const playoffs = demoPlayoffStartAts(now);
+    for (const iso of starts) expect(et(iso)).toMatch(/^Thu (6:30|8:30) PM$/);
+    expect(playoffs.semifinals).toHaveLength(2);
+    expect(et(playoffs.final)).toBe("Thu 6:30 PM");
+    expect(playoffs.final).toBe("2026-12-10T23:30:00.000Z"); // Thu Dec 10, 6:30 PM EST
+    for (const iso of [...starts, ...playoffs.semifinals, playoffs.final]) {
+      expect(new Date(iso).getTime()).toBeLessThan(now.getTime());
+    }
+    // Semis are the Thursday before the final; regular season ends before that.
+    expect(new Date(playoffs.semifinals[0]).getTime()).toBeLessThan(new Date(playoffs.final).getTime());
+    expect(Math.max(...starts.map((s) => new Date(s).getTime())))
+      .toBeLessThan(new Date(playoffs.semifinals[0]).getTime());
+  });
 });
