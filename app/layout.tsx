@@ -3,6 +3,9 @@ import "./globals.css";
 import SiteHeader from "@/components/SiteHeader";
 
 export const metadata: Metadata = {
+  // Absolute base for share (OpenGraph/Twitter) image URLs. Set
+  // NEXT_PUBLIC_SITE_URL when the production domain changes.
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://leaguedesk-snowy.vercel.app"),
   title: { default: "LeagueDesk", template: "%s · LeagueDesk" },
   description: "Run your league and give every player stats: schedules, scores, standings, stats and AI tools in one place.",
 };
