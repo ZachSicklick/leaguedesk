@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { Copy, Sparkles, Wand2 } from "lucide-react";
 import { supabaseBrowser } from "@/lib/supabase/client";
 import { slugify } from "@/lib/format";
-import { createDemoLeague } from "@/lib/demo";
+import { createDemoLeague, type DemoKind } from "@/lib/demo";
 import type { League, Sport } from "@/lib/types";
 import { TIMEZONES } from "./manage/SettingsTab";
 import { Button, Card, Field, Input, Notice, Select, Textarea } from "./ui";
@@ -30,7 +30,7 @@ export default function SetupWizard({ userId, pastLeagues }: { userId: string; p
   const set = (k: keyof typeof f, v: unknown) => setF((x) => ({ ...x, [k]: v, ...(k === "name" && !x.slug ? {} : {}) }));
   const slug = f.slug || slugify(f.name);
 
-  async function demo(kind: "youth-basketball" | "adult-softball") {
+  async function demo(kind: DemoKind) {
     setBusy(true);
     setError(null);
     try {
@@ -92,6 +92,7 @@ export default function SetupWizard({ userId, pastLeagues }: { userId: string; p
               <p className="text-sm text-slate-600">Six teams, full rosters and half a season of scores and stats, made up for you to explore.</p>
               <Button variant="secondary" className="w-full" disabled={busy} onClick={() => demo("youth-basketball")}>U16 basketball (youth)</Button>
               <Button variant="secondary" className="w-full" disabled={busy} onClick={() => demo("adult-softball")}>Adult softball</Button>
+              <Button variant="secondary" className="w-full" disabled={busy} onClick={() => demo("adult-softball-finished")}>Adult softball (finished season + playoffs)</Button>
               {busy && <p className="text-sm text-slate-500">Building the demo league…</p>}
             </div>
           </Card>
