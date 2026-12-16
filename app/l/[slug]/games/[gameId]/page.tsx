@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { CloudRain, MapPin } from "lucide-react";
 import { loadLeague } from "@/lib/league-data";
 import { playerScore, scoreLabel, statFields, sumStats } from "@/lib/sports";
-import { dateLabel, mapsLink, playerName, timeLabel } from "@/lib/format";
+import { dateLabel, mapsLink, playerName, timeLabel, timeZoneLabel } from "@/lib/format";
 import { forecastFor } from "@/lib/weather";
 import { supabaseServer } from "@/lib/supabase/server";
 import { Badge, Card, Empty, Notice, TeamDot } from "@/components/ui";
@@ -13,13 +13,29 @@ import RsvpPanel, { type RsvpPlayer } from "@/components/RsvpPanel";
 import type { Team } from "@/lib/types";
 
 export async function generateMetadata({ params }: { params: { slug: string; gameId: string } }) {
-  const { games, teamsById } = await loadLeague(params.slug);
+  const { league, games, teamsById } = await loadLeague(params.slug);
   const g = games.find((x) => x.id === params.gameId);
   if (!g) return { title: "Game" };
   const home = teamsById.get(g.home_team_id ?? "")?.name ?? "TBD";
   const away = teamsById.get(g.away_team_id ?? "")?.name ?? "TBD";
   const title = g.status === "final" ? `${away} ${g.away_score}, ${home} ${g.home_score} (Final)` : `${away} at ${home}`;
-  return { title, openGraph: { title } };
+  const description =
+    g.status === "final"
+      ? `Final score and box score — ${league.name} ${league.season_name}.`
+      : `${dateLabel(g.start_at, league.timezone, { weekday: "long" })} · ${timeLabel(g.start_at, league.timezone)} ${timeZoneLabel(g.start_at, league.timezone)} — ${league.name} ${league.season_name}.`;
+  // Dynamic score-card image (opengraph-image.tsx in this folder).
+  const image = {
+    url: `/l/${params.slug}/games/${params.gameId}/opengraph-image`,
+    width: 1200,
+    height: 630,
+    alt: title,
+  };
+  return {
+    title,
+    description,
+    openGraph: { title, description, type: "website" as const, images: [image] },
+    twitter: { card: "summary_large_image" as const, title, description, images: [image.url] },
+  };
 }
 
 export default async function GamePage({ params }: { params: { slug: string; gameId: string } }) {
@@ -52,7 +68,7 @@ export default async function GamePage({ params }: { params: { slug: string; gam
         <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-slate-600">
           <StatusBadge game={game} />
           {game.is_playoff && <Badge tone="purple">Playoffs · round {game.playoff_round}</Badge>}
-          <span>{dateLabel(game.start_at, league.timezone, { weekday: "long" })} · {timeLabel(game.start_at, league.timezone)}</span>
+          <span>{dateLabel(game.start_at, league.timezone, { weekday: "long" })} · {timeLabel(game.start_at, league.timezone)} {timeZoneLabel(game.start_at, league.timezone)}</span>
           <span className="ml-auto"><ShareButton title={shareText} text={shareText} /></span>
         </div>
         <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-4">
