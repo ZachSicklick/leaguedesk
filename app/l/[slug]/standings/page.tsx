@@ -21,7 +21,7 @@ export default async function StandingsPage({ params }: { params: { slug: string
         />
       </div>
       <Card>
-        {teams.length ? <StandingsTable rows={rows} slug={league.slug} playoffLine={Math.min(league.playoff_teams, rows.length)} /> : <Empty>No teams yet.</Empty>}
+        {teams.length ? <StandingsTable rows={rows} slug={league.slug} playoffLine={Math.min(league.playoff_teams, rows.length)} sport={league.sport} /> : <Empty>No teams yet.</Empty>}
       </Card>
       <div className="text-xs text-slate-500 space-y-1">
         <p>Updated automatically from final scores. Forfeits count as a win and a loss, with no points. A tie counts as half a win.</p>
