@@ -1,6 +1,6 @@
 # LeagueDesk — Design Document
 
-**Team:** Zachary Sicklick, Kobi Luzhanskiy, Yoni Pomerantz
+**Team:** Zachary Sicklick, Jacob "Kobi" Luzhanskiy, Yoni Pomerantz
 **Live app:** https://leaguedesk-snowy.vercel.app · **Repository:** https://github.com/ZachSicklick/leaguedesk
 **Demo league:** https://leaguedesk-snowy.vercel.app/l/demo-youth-basketball-apuwm (Riverside U16 Hoops, made-up data)
 **Version:** 1.0 (class submission and first product release)
@@ -482,7 +482,7 @@ for pain and price answers; note hours and dollars as numbers, not adjectives.
 7. Close: if your league adopted this, would you buy Pro in season one? What would have to
    be true?
 
-### Results — TODO (Jacob to fill after interviews)
+### Results — TODO (Jacob "Kobi" Luzhanskiy to fill after interviews)
 
 > **TODO:** Run at least 3 organizer interviews using the script above and fill this table
 > with what was actually said. Do not backfill from assumptions. Mark each row with date,
