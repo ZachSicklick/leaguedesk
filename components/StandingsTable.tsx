@@ -2,9 +2,11 @@ import Link from "next/link";
 import type { StandingRow } from "@/lib/standings";
 import { formatPct, gamesBehind } from "@/lib/standings";
 import { TeamDot } from "./ui";
+import type { Sport } from "@/lib/types";
 
-export default function StandingsTable({ rows, slug, compact = false, playoffLine }: { rows: StandingRow[]; slug: string; compact?: boolean; playoffLine?: number }) {
+export default function StandingsTable({ rows, slug, compact = false, playoffLine, sport }: { rows: StandingRow[]; slug: string; compact?: boolean; playoffLine?: number; sport?: Sport }) {
   const leader = rows[0];
+  const runs = sport === "softball" || sport === "baseball";
   return (
     <div className="overflow-x-auto">
       <table className="stat-table">
@@ -17,8 +19,8 @@ export default function StandingsTable({ rows, slug, compact = false, playoffLin
             {!compact && <th className="num">T</th>}
             <th className="num">PCT</th>
             <th className="num">GB</th>
-            {!compact && <th className="num">PF</th>}
-            {!compact && <th className="num">PA</th>}
+            {!compact && <th className="num">{runs ? "RS" : "PF"}</th>}
+            {!compact && <th className="num">{runs ? "RA" : "PA"}</th>}
             {!compact && <th className="num">DIFF</th>}
             {!compact && <th>Streak</th>}
             {!compact && <th>Last 5</th>}
