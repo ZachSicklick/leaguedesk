@@ -99,22 +99,12 @@ Open http://localhost:3000, sign in with Google, click **New league** and choose
 3. Back in Supabase > Authentication > URL Configuration: set the Site URL to the Vercel
    URL and add `https://YOUR-APP.vercel.app/auth/callback` to Redirect URLs.
 
-### Auto-deploy when the Vercel project is in someone else's account
+### Deploying the live site
 
-The live site's Vercel project belongs to a teammate's account, which can't see the Vercel
-GitHub App installed on the repo owner's account. Instead, `.github/workflows/deploy.yml`
-runs the tests and deploys with the Vercel CLI on every push to `main`. One-time setup:
-
-1. **Project owner (Vercel):** Account Settings > Tokens > Create a token (scope: the
-   account that owns the project). In the linked copy of the repo, open
-   `.vercel/project.json` (made by `npx vercel link`) and copy `orgId` and `projectId`.
-   Send all three to the repo owner privately, not in a group chat or a commit.
-2. **Repo owner (GitHub):** repo > Settings > Secrets and variables > Actions > New
-   repository secret, three times: `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`.
-3. Repo > Actions > "Test and deploy" > Run workflow. When it finishes, the new deployment
-   appears in Vercel and the live site shows the latest commit.
-
-Until the secrets exist, the workflow runs the tests and skips the deploy with a warning.
+The live site's Vercel project belongs to Kobi's Vercel account and is not connected to
+GitHub, so pushing to `main` does **not** deploy it. Push your changes, then ask Kobi to
+deploy from his linked copy (`git pull`, then `npx vercel --prod`).
+`.github/workflows/test.yml` runs the unit tests on every push to `main`.
 
 ## Trying every role
 

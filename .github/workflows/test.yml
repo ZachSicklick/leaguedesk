@@ -1,0 +1,26 @@
+# Runs the unit tests on every push to main. It does not deploy: the live site
+# (leaguedesk-snowy.vercel.app) is deployed by hand from the Vercel account that
+# owns it. See SETUP.md, section 8.
+
+name: Test
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Unit tests
+        run: npm test
