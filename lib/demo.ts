@@ -77,7 +77,7 @@ const RULES: Record<"basketball" | "baseball", string> = {
 
 # Sportsmanship
 - **Zero tolerance** for abuse of officials
-- Teams that forfeit twice are removed from playoff seeding`,
+- Forfeits count as a loss in the standings`,
   baseball: `# Game format
 - 7 innings, or 1 hour 45 minutes, whichever comes first
 - Run rule: 10 runs after 5 innings
@@ -282,7 +282,7 @@ export async function createDemoLeague(
   const { data: league, error } = await supabase.from("leagues").insert({
     slug, owner_id: userId, sport, is_youth: isYouth,
     name: isYouth ? "Riverside U16 Hoops" : "Lakeview Coed Softball",
-    season_name: isYouth ? "Winter 2027" : finished ? `${anchorDate(now, 4).year} Season` : "Spring 2027",
+    season_name: isYouth ? "Winter 2026\u201327" : finished ? `${anchorDate(now, 4).year} Season` : "Spring 2027",
     tagline: isYouth
       ? "Saturday mornings at Riverside Community Center"
       : finished
