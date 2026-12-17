@@ -18,6 +18,11 @@ scores, standings, playoffs, announcements — without retyping sheets into a sp
   (Lakeview Coed Softball — full regular season plus a completed 4-team playoff bracket
   with a champion; adult full names, outdoor venue, batting leaders)
 - **Repository:** https://github.com/ZachSicklick/leaguedesk
+- **Team:** Zachary Sicklick, Jacob "Kobi" Luzhanskiy, Yoni Pomerantz
+- **Design document:** [DESIGN.md](DESIGN.md)
+- **Slides:** [submission/LeagueDesk-presentation.pptx](submission/LeagueDesk-presentation.pptx)
+- **Demo video (4:37):** [submission/LeagueDesk-demo.mov](submission/LeagueDesk-demo.mov)
+  (61 MB; GitHub can't play it in the page, so use "Download raw file")
 - **Design / business argument:** [DESIGN.md](DESIGN.md) · **Run/deploy it:** [SETUP.md](SETUP.md)
 
 ## Preview
