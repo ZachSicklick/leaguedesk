@@ -1,0 +1,64 @@
+# Deploys the live site (leaguedesk-snowy.vercel.app) on every push to main.
+#
+# The Vercel project lives in a teammate's Vercel account, which can't use the
+# Vercel GitHub App installed on the repo owner's account, so this workflow
+# deploys with the Vercel CLI instead. It needs three repository secrets
+# (Settings > Secrets and variables > Actions):
+#   VERCEL_TOKEN       an access token from the Vercel account that owns the project
+#   VERCEL_ORG_ID      "orgId" from .vercel/project.json in that account's linked copy
+#   VERCEL_PROJECT_ID  "projectId" from the same file
+# The site's environment variables stay in Vercel; `vercel pull` fetches them.
+# Until the secrets are added, the tests still run and the deploy is skipped.
+
+name: Test and deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Unit tests
+        run: npm test
+
+      - name: Check the Vercel secrets are set
+        id: secrets
+        run: |
+          if [ -n "$VERCEL_TOKEN" ] && [ -n "$VERCEL_ORG_ID" ] && [ -n "$VERCEL_PROJECT_ID" ]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::VERCEL_TOKEN, VERCEL_ORG_ID or VERCEL_PROJECT_ID is missing, so the deploy was skipped."
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Pull the production settings from Vercel
+        if: steps.secrets.outputs.ready == 'true'
+        run: npx --yes vercel@latest pull --yes --environment=production --token="$VERCEL_TOKEN"
+
+      - name: Build
+        if: steps.secrets.outputs.ready == 'true'
+        run: npx --yes vercel@latest build --prod --token="$VERCEL_TOKEN"
+
+      - name: Deploy to production
+        if: steps.secrets.outputs.ready == 'true'
+        run: npx --yes vercel@latest deploy --prebuilt --prod --token="$VERCEL_TOKEN"
