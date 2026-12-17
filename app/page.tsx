@@ -11,8 +11,8 @@ const features = [
 ];
 
 const tiers = [
-  { name: "Basic", price: "$79", unit: "per league, per season", who: "The league website", items: ["Branded league site", "Schedule, scores and box scores", "Standings with tiebreakers", "Playoff bracket", "Player profiles and league leaders", "Calendar sync and alerts", "Rulebook, venues, announcements"] },
-  { name: "Advanced", price: "$149", unit: "per league, per season", who: "Commissioner tools", items: ["Everything in Basic", "Schedule builder with conflict warnings", "AI score-sheet reader", "Spreadsheet import", "Stat error checker", "Weather, polls and league messaging", "Automatic playoff seeding"], highlight: true },
+  { name: "Basic", price: "$79", unit: "per league, per season", who: "The league website", items: ["Branded league site", "Schedule, scores and box scores", "Standings with tiebreakers", "Playoff bracket", "Player profiles and league leaders", "Stat error checker on every box score", "Calendar sync and alerts", "Rulebook, venues, announcements"] },
+  { name: "Advanced", price: "$149", unit: "per league, per season", who: "Commissioner tools", items: ["Everything in Basic", "Schedule builder with conflict warnings", "AI score-sheet reader", "Spreadsheet import", "Weather, polls and league messaging", "Automatic playoff seeding"], highlight: true },
   { name: "Pro", price: "$39", unit: "per team, per season", who: "Coach and captain tools", items: ["Advanced stats (eFG%, AST/TO, AVG/OBP/SLG)", "AI scouting report", "Head-to-head history", "Player trends", "Game-day attendance"] },
 ];
 

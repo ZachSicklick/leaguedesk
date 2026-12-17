@@ -346,3 +346,17 @@ describe("demo schedule times", () => {
       .toBeLessThan(new Date(playoffs.semifinals[0]).getTime());
   });
 });
+
+describe("demo realism", () => {
+  it("keeps slow-pitch softball strikeouts rare and baseball's common", () => {
+    const { randomLine } = require("@/lib/demo");
+    const rate = (sport: string) => {
+      let so = 0, ab = 0;
+      for (let i = 0; i < 4000; i++) { const l = randomLine(sport, Math.random()); so += l.so; ab += l.ab; }
+      return so / ab;
+    };
+    expect(rate("softball")).toBeLessThan(0.1);
+    expect(rate("baseball")).toBeGreaterThan(0.1);
+    expect(rate("baseball")).toBeLessThan(0.3);
+  });
+});

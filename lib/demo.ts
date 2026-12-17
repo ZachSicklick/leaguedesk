@@ -53,6 +53,9 @@ export const DEMO_LOGOS: Record<"youth-basketball" | "adult-softball", string> =
 
 const FIRST = ["Ava", "Liam", "Maya", "Noah", "Zoe", "Eli", "Nia", "Owen", "Ivy", "Leo", "Ruby", "Kai", "Lena", "Omar", "Tess", "Jude", "Mila", "Theo", "Aria", "Finn", "Sana", "Cole", "Rosa", "Abe", "June", "Remy", "Lila", "Ezra", "Nora", "Iker", "Hana", "Milo", "Gia", "Rhys", "Esme", "Dev", "Kira", "Sol", "Wren", "Jae", "Ada", "Bo", "Cleo", "Dax", "Elle", "Gus", "Iris", "Jett", "Kaya", "Luca", "Mae", "Nico", "Opal", "Penn", "Quin", "Rory", "Skye", "Tate", "Uma", "Vic"];
 const LAST = ["Alvarez", "Brooks", "Chen", "Diaz", "Ellis", "Fox", "Garcia", "Hayes", "Ito", "James", "Khan", "Lopez", "Moreno", "Nash", "Okafor", "Park", "Quinn", "Reyes", "Silva", "Tran", "Usman", "Vega", "Walsh", "Xu", "Young", "Zimmer", "Abbott", "Banks", "Cruz", "Dunn"];
+// Coaches get their own names so a coach never shares a name (and initial)
+// with a player — in a youth league that would look like a minor's full name.
+const COACHES = ["Marcus Bell", "Dana Whitfield", "Grace Okonkwo", "Hector Ruiz", "Paula Lindqvist", "Sam Kowalski", "Rita Haddad", "Victor Lam"];
 const TEAMS_YOUTH: [string, string, string][] = [
   ["Harbor Herons", "HER", "#1d4ed8"], ["Red Foxes", "FOX", "#dc2626"], ["Green Owls", "OWL", "#16a34a"],
   ["Gold Bears", "BRS", "#d97706"], ["Purple Comets", "COM", "#7c3aed"], ["Teal Tides", "TID", "#0891b2"],
@@ -120,7 +123,9 @@ export function randomLine(sport: Sport, skill: number): StatLine {
   const t = h - hr > 0 && Math.random() < 0.05 ? 1 : 0;
   const d = h - hr - t > 0 && Math.random() < 0.3 ? 1 : 0;
   const bb = Math.random() < 0.25 ? 1 : 0;
-  const so = rand(0, ab - h);
+  // Strikeouts are rare in slow-pitch softball (~5% of at-bats) and common
+  // in baseball (~20%); only outs can be strikeouts.
+  const so = binom(ab - h, sport === "softball" ? 0.07 : 0.27);
   const r = Math.min(hr + binom(h - hr + bb, 0.45), h + bb);
   const rbi = hr + binom(h - hr, 0.55);
   return { ab, r, h, d, t, hr, rbi, bb, hbp: 0, so, sf: 0 };
@@ -302,7 +307,7 @@ export async function createDemoLeague(
 
   const teamDefs = isYouth ? TEAMS_YOUTH : TEAMS_SOFTBALL;
   const { data: teams, error: te } = await supabase.from("teams").insert(
-    teamDefs.map(([name, short, color], i) => ({ league_id: L, name, short_name: short, color, coach_name: `${FIRST[i * 7]} ${LAST[i * 3]}` }))
+    teamDefs.map(([name, short, color], i) => ({ league_id: L, name, short_name: short, color, coach_name: COACHES[i % COACHES.length] }))
   ).select();
   if (te) throw new Error(te.message);
 
